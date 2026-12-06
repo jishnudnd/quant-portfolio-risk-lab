@@ -42,11 +42,17 @@ for i, ticker in enumerate(tickers):
     w_val = w_cols[i].slider(f"{ticker} weight", 0.0, 1.0, default_w, 0.05, key=f"w_{ticker}")
     raw_weights.append(w_val)
 
-if st.button("Optimize Weights (Grid Search Max Sharpe)"):
-    opt_w, _ = grid_search_max_sharpe(returns, risk_free_rate=rf_rate, step=0.05)
-    for i, ticker in enumerate(tickers):
+def apply_optimized_weights(returns_df, risk_free_rate, ticker_list):
+    opt_w, _ = grid_search_max_sharpe(returns_df, risk_free_rate=risk_free_rate)
+    for i, ticker in enumerate(ticker_list):
         st.session_state[f"w_{ticker}"] = float(round(opt_w[i], 2))
-    st.rerun()
+
+
+st.button(
+    "Optimize Weights (Grid Search Max Sharpe)",
+    on_click=apply_optimized_weights,
+    args=(returns, rf_rate, tickers),
+)
 
 weights_arr = np.array(raw_weights, dtype=float)
 if np.sum(weights_arr) == 0:
